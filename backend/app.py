@@ -1,11 +1,26 @@
+"""
+FastAPI-based backend for Corpus Mind Weave
+Replaces aiohttp with FastAPI for better structure, validation, and documentation
+"""
+
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 import tempfile
+import logging
+from typing import List, Optional
 
-from aiohttp import web
+from fastapi import FastAPI, File, UploadFile, HTTPException, Form
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Import knowledge store
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from backend.knowledge_store import STORE
@@ -13,86 +28,283 @@ else:
     from .knowledge_store import STORE
 
 
-async def health(request: web.Request) -> web.Response:
-    return web.json_response(
-        {
-            "status": "ok",
-            "documents": len(STORE.list_documents()),
-        }
-    )
+# ============================================================================
+# Pydantic Models for Request/Response Validation
+# ============================================================================
+
+class ChunkResponse(BaseModel):
+    """Chunk metadata"""
+    id: str
+    document_id: str
+    filename: str
+    type: str
+    text: str
+    page: Optional[int] = None
+    section: Optional[str] = None
+    relevanceScore: float
 
 
-async def list_documents(request: web.Request) -> web.Response:
-    return web.json_response(
-        {
-            "documents": [document.__dict__ for document in STORE.list_documents()],
-        }
-    )
+class SourceResponse(BaseModel):
+    """Source citation"""
+    id: str
+    filename: str
+    page: Optional[int] = None
+    section: Optional[str] = None
+    snippet: str
+    relevanceScore: float
+    type: str
 
 
-async def upload_documents(request: web.Request) -> web.Response:
-    reader = await request.multipart()
+class DocumentResponse(BaseModel):
+    """Document metadata"""
+    id: str
+    filename: str
+    type: str
+    size: int
+    pages: Optional[int] = None
+    chunks: int
+    status: str
+    uploadedAt: str
+    summary: str
+
+
+class AgentStep(BaseModel):
+    """Agent execution step"""
+    agent: str
+    status: str
+    detail: str
+    duration: int
+
+
+class ChatRequest(BaseModel):
+    """Chat request payload"""
+    message: str = Field(..., min_length=1, description="User message")
+    mode: str = Field(default="summary", description="Answer mode: summary, detailed, etc.")
+
+
+class ChatResponse(BaseModel):
+    """Chat response payload"""
+    content: str
+    sources: List[SourceResponse]
+    confidenceScore: float = 0.0
+    coverageInfo: str = ""
+    contradictions: List[str] = Field(default_factory=list)
+    agentSteps: List[AgentStep] = Field(default_factory=list)
+    answerMode: str = "summary"
+
+
+class HealthResponse(BaseModel):
+    """Health check response"""
+    status: str
+    documents: int
+
+
+class DocumentsListResponse(BaseModel):
+    """Documents list response"""
+    documents: List[DocumentResponse]
+
+
+class UploadResponse(BaseModel):
+    """Upload response"""
+    documents: List[DocumentResponse]
+
+
+# ============================================================================
+# FastAPI Application Setup
+# ============================================================================
+
+app = FastAPI(
+    title="Corpus Mind Weave API",
+    description="AI-powered document ingestion and retrieval system",
+    version="0.1.0",
+)
+
+# CORS Middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ============================================================================
+# API Endpoints
+# ============================================================================
+
+@app.get("/api/health", response_model=HealthResponse)
+async def health():
+    """Health check endpoint"""
+    return {
+        "status": "ok",
+        "documents": len(STORE.list_documents()),
+    }
+
+
+@app.get("/api/documents", response_model=DocumentsListResponse)
+async def list_documents():
+    """List all uploaded documents"""
+    docs = STORE.list_documents()
+    return {
+        "documents": [
+            DocumentResponse(
+                id=doc.id,
+                filename=doc.filename,
+                type=doc.type,
+                size=doc.size,
+                pages=doc.pages,
+                chunks=doc.chunks,
+                status=doc.status,
+                uploadedAt=doc.uploadedAt,
+                summary=doc.summary,
+            )
+            for doc in docs
+        ]
+    }
+
+
+@app.post("/api/documents/upload", response_model=UploadResponse)
+async def upload_documents(files: List[UploadFile] = File(...)):
+    """
+    Upload and ingest documents (PDF, HTML, TXT)
+    
+    Supports:
+    - PDF files (.pdf)
+    - HTML files (.html, .htm)
+    - Text files (.txt)
+    """
+    if not files:
+        raise HTTPException(status_code=400, detail="No files provided")
+
     uploaded = []
+    errors = []
 
-    while True:
-        field = await reader.next()
-        if field is None:
-            break
-        if field.name not in {"files", "file"}:
+    for file in files:
+        if not file.filename:
+            errors.append("File without name skipped")
             continue
 
-        filename = field.filename or "document"
-        suffix = Path(filename).suffix or ".bin"
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
-            while True:
-                chunk = await field.read_chunk()
-                if not chunk:
-                    break
-                temp_file.write(chunk)
-            temp_path = Path(temp_file.name)
-
         try:
-            record = STORE.ingest_file(temp_path, filename, field.headers.get("Content-Type"))
-            uploaded.append(record.__dict__)
-        finally:
-            temp_path.unlink(missing_ok=True)
+            # Read file content
+            content = await file.read()
+            
+            # Create temporary file
+            suffix = Path(file.filename).suffix or ".bin"
+            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
+                temp_file.write(content)
+                temp_path = Path(temp_file.name)
+
+            try:
+                # Ingest file
+                logger.info(f"Processing upload: {file.filename}")
+                record = STORE.ingest_file(
+                    temp_path,
+                    file.filename,
+                    file.content_type
+                )
+                
+                uploaded.append(
+                    DocumentResponse(
+                        id=record.id,
+                        filename=record.filename,
+                        type=record.type,
+                        size=record.size,
+                        pages=record.pages,
+                        chunks=record.chunks,
+                        status=record.status,
+                        uploadedAt=record.uploadedAt,
+                        summary=record.summary,
+                    )
+                )
+            finally:
+                temp_path.unlink(missing_ok=True)
+
+        except Exception as e:
+            error_msg = f"Failed to process {file.filename}: {str(e)}"
+            logger.error(error_msg)
+            errors.append(error_msg)
 
     if not uploaded:
-        raise web.HTTPBadRequest(text="Upload at least one file with the field name 'files'.")
+        raise HTTPException(
+            status_code=400,
+            detail=f"No files were successfully processed. Errors: {errors}"
+        )
 
-    return web.json_response({"documents": uploaded})
+    return {"documents": uploaded}
 
 
-async def chat(request: web.Request) -> web.Response:
-    payload = await request.json()
-    message = (payload.get("message") or "").strip()
+@app.post("/api/chat", response_model=ChatResponse)
+async def chat(request: ChatRequest):
+    """
+    Chat endpoint for querying the knowledge base
+    
+    Supports:
+    - message: User query
+    - mode: Answer mode (summary, detailed, etc.)
+    """
+    message = request.message.strip()
     if not message:
-        raise web.HTTPBadRequest(text="Message cannot be empty.")
-    mode = payload.get("mode") or "summary"
-    return web.json_response(STORE.answer(message, mode))
+        raise HTTPException(status_code=400, detail="Message cannot be empty")
+
+    try:
+        result = STORE.answer(message, request.mode)
+        
+        # Convert to response model
+        return ChatResponse(
+            content=result.get("content", ""),
+            sources=[
+                SourceResponse(**source) 
+                for source in result.get("sources", [])
+            ],
+            confidenceScore=result.get("confidenceScore", 0.0),
+            coverageInfo=result.get("coverageInfo", ""),
+            contradictions=result.get("contradictions", []),
+            agentSteps=[
+                AgentStep(**step)
+                for step in result.get("agentSteps", [])
+            ],
+            answerMode=result.get("answerMode", "summary"),
+        )
+    except Exception as e:
+        logger.error(f"Error processing chat request: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
-@web.middleware
-async def cors_middleware(request: web.Request, handler):
-    if request.method == "OPTIONS":
-        response = web.Response(status=204)
-    else:
-        response = await handler(request)
+# ============================================================================
+# Exception Handlers
+# ============================================================================
 
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
-    response.headers["Access-Control-Allow-Methods"] = "GET,POST,OPTIONS"
-    return response
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request, exc):
+    """Custom HTTP exception handler"""
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
+    )
 
 
-def create_app() -> web.Application:
-    app = web.Application(middlewares=[cors_middleware])
-    app.router.add_get("/api/health", health)
-    app.router.add_get("/api/documents", list_documents)
-    app.router.add_post("/api/documents/upload", upload_documents)
-    app.router.add_post("/api/chat", chat)
-    return app
+@app.get("/")
+async def root():
+    """Root endpoint - API documentation"""
+    return {
+        "message": "Corpus Mind Weave API",
+        "docs": "/docs",
+        "openapi": "/openapi.json",
+    }
 
+
+# ============================================================================
+# Main
+# ============================================================================
 
 if __name__ == "__main__":
-    web.run_app(create_app(), host="127.0.0.1", port=8000)
+    import uvicorn
+    
+    logger.info("Starting Corpus Mind Weave API...")
+    uvicorn.run(
+        app,
+        host="127.0.0.1",
+        port=8000,
+        log_level="info",
+    )
