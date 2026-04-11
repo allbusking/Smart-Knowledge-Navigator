@@ -32,6 +32,127 @@
       "status": "ready",
       "uploadedAt": "2026-04-11T10:35:01.295109Z",
       "summary": "RAGBase — AI Knowledge Interface R RAGBase Beta New conversation Today RAG Chunking Strategy Shared Workspace Design Yesterday Vector Store Comparison Access Control & RBAC Retrieval Benchmarks Q1 Personal Team Org AK Arjun K. Admin · Team Plan RAG Chunking S..."
+    },
+    {
+      "id": "a0315c4533",
+      "filename": "example (1).pdf",
+      "type": "pdf",
+      "size": 1452,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T10:57:41.285076Z",
+      "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
+    },
+    {
+      "id": "cd6e88c5d3",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "size": 1452,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T10:57:46.991312Z",
+      "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
+    },
+    {
+      "id": "9445f6f3bb",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "size": 1452,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T10:57:47.054020Z",
+      "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
+    },
+    {
+      "id": "9d7c98d84d",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "size": 1452,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T10:57:55.682323Z",
+      "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
+    },
+    {
+      "id": "d74610f7ac",
+      "filename": "example (1).pdf",
+      "type": "pdf",
+      "size": 1452,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T10:58:05.804183Z",
+      "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
+    },
+    {
+      "id": "81d7d7bd18",
+      "filename": "Overnite.pdf",
+      "type": "pdf",
+      "size": 1661805,
+      "pages": 2,
+      "chunks": 3,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T11:00:18.006434Z",
+      "summary": "2 0 2 6 O v e r n i t e I n t r o d u c t i o n E v e n t S t r u c t u r e O v e r n i t e i s a n i g h t - l o n g c o d i n g c o m p e t i t i o n a n d i s o n e o f t h e l a r g e s t h a c k a t h o n s i n I n d i a . A g r e a t w a y t o i m p r o..."
+    },
+    {
+      "id": "bd67bb1334",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "size": 1452,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T11:00:36.277793Z",
+      "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
+    },
+    {
+      "id": "e710ee5d86",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "size": 1452,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T11:02:24.786293Z",
+      "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
+    },
+    {
+      "id": "a55a8f72d2",
+      "filename": "SB Collect.pdf",
+      "type": "pdf",
+      "size": 147502,
+      "pages": 2,
+      "chunks": 2,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T11:02:28.595524Z",
+      "summary": "e-Receipt for State Bank Collect Payment SIKKIM MANIPAL INSTITUTE OF TECHNOLOGY MAZITAR, RANGPO, , RANGPO-737136 Date: 29-Dec-2025 SBCollect Reference Number : DUP0070045 Category : SUPPLEMENTARY EXAMINATION Amount : 1200 Registration No : 202500071 Name of..."
+    },
+    {
+      "id": "4777b8b98a",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "size": 1452,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T11:03:05.128315Z",
+      "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
+    },
+    {
+      "id": "a20ef4c74e",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "size": 1452,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T11:04:34.773330Z",
+      "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
     }
   ],
   "chunks": [
@@ -61,6 +182,146 @@
       "filename": "ragbase_ui.html",
       "type": "html",
       "text": "RAGBase — AI Knowledge Interface R RAGBase Beta New conversation Today RAG Chunking Strategy Shared Workspace Design Yesterday Vector Store Comparison Access Control & RBAC Retrieval Benchmarks Q1 Personal Team Org AK Arjun K. Admin · Team Plan RAG Chunking Strategy Retrieval Live 5 Sources Team Workspace What do you want to know? Ask anything across your knowledge base — documents, team notes, and live sources are all retrieved and grounded before every answer. ✂️ Chunking strategies Best approach for legal, medical, or code documents 🔐 Access control Understand RBAC and chunk-level permissions 🔍 Hybrid retrieval BM25 vs semantic vs hybrid fusion approaches 📂 Workspace activity Recent uploads and team contributions Vector DB connected 12 docs · 847 chunks Re-index pending Model: claude-sonnet-4 · Retrieval: Hybrid BM25 + Semantic · Reranker: On Web Search Upload Doc Deep Reasoning Cite Sources Memory Workspace Enter to send · Shift+Enter for new line · Searching across 12 docs in Team Workspace Workspace Docs Members Activity Settings",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "c985792f65",
+      "document_id": "a0315c4533",
+      "filename": "example (1).pdf",
+      "type": "pdf",
+      "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "341322b172",
+      "document_id": "cd6e88c5d3",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "9c6dc61d1c",
+      "document_id": "9445f6f3bb",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "45b74a35be",
+      "document_id": "9d7c98d84d",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "4da43f6d29",
+      "document_id": "d74610f7ac",
+      "filename": "example (1).pdf",
+      "type": "pdf",
+      "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "47f3c000c2",
+      "document_id": "81d7d7bd18",
+      "filename": "Overnite.pdf",
+      "type": "pdf",
+      "text": "2 0 2 6 O v e r n i t e I n t r o d u c t i o n E v e n t S t r u c t u r e O v e r n i t e i s a n i g h t - l o n g c o d i n g c o m p e t i t i o n a n d i s o n e o f t h e l a r g e s t h a c k a t h o n s i n I n d i a . A g r e a t w a y t o i m p r o v e y o u r s k i l l s i n c o d e i s b y s o l v i n g c o d i n g c h a l l e n g e s . I n O v e r n i t e , t h e c o d i n g f r e a k f o r t i f i e d w i t h C , C + + , a n d J a v a , c a p a b l e o f d i s e n t a n g l i n g t h e p r o b l e m s t a t e m e n t s i n a s i n g l e n i g h t w i l l d e c i d e t h e p a c e s e t t e r . S o , b o o s t y o u r s e l f w i t h t h e g r e a t e s t e n t h u s i a s m a n d c r a c k t h e c o d e . T h e c o m p e t i t i o n w i l l c o n s i s t o f a s i n g l e c o m p e t i t i v e p r o g r a m m i n g r o u n d c o n d u c t e d o n t h e I I T K h a r a g p u r c a m p u s d u r i n g K s h i t i j 2 0 2 6 . T e a m s w i l l b e r e q u i r e d t o s o l v e 5 – 8 c h a l l e n g i n g c o d i n g p r o b l e m s w i t h i n a 1 2 0 - m i n u t e t i m e l i m i t . E a c h p r o b l e m w i l l h a v e m u l t i p l e t e s t c a s e s , a n d t h e n u m b e r o f t e s t c a s e s s u c c e s s f u l l y p a s s e d w i l l d e t e r m i n e t h e f i n a l s c o r e o f e a c h t e a m .",
+      "page": 1,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "02abc79011",
+      "document_id": "81d7d7bd18",
+      "filename": "Overnite.pdf",
+      "type": "pdf",
+      "text": "E a c h p r o b l e m w i l l h a v e m u l t i p l e t e s t c a s e s , a n d t h e n u m b e r o f t e s t c a s e s s u c c e s s f u l l y p a s s e d w i l l d e t e r m i n e t h e f i n a l s c o r e o f e a c h t e a m . T e a m s w i l l b e r a n k e d b a s e d o n t h e i r p e r f o r m a n c e i n t h i s r o u n d , a n d t h e r e s u l t s o f t h i s s i n g l e c o n t e s t w i l l d e c i d e t h e f i n a l s t a n d i n g s o f t h e c o m p e t i t i o n . J u d g i n g C r i t e r i a C o r r e c t n e s s : S c o r e s a r e b a s e d o n t h e n u m b e r o f t e s t c a s e s p a s s e d E f f i c i e n c y : S o l u t i o n s m u s t s a t i s f y t h e g i v e n t i m e a n d m e m o r y l i m i t s P e n a l t i e s : W r o n g s u b m i s s i o n s m a y r e d u c e t h e f i n a l s c o r e . F a i r P l a y : A n y u n f a i r p r a c t i c e s w i l l r e s u l t i n d i s q u a l i f i c a t i o n .",
+      "page": 1,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "50fc87a870",
+      "document_id": "81d7d7bd18",
+      "filename": "Overnite.pdf",
+      "type": "pdf",
+      "text": "2 0 2 6 P r i z e m o n e y w i l l b e d i s t r i b u t e d i n t h e r a t i o o f 5 : 3 : 2 . W i n n e r s m u s t e m a i l t h e f o l l o w i n g b a n k d e t a i l s t o s i n g h . d e v a n s h @ k t j . i n : 1 . B a n k A c c o u n t H o l d e r N a m e : 2 . B a n k A c c o u n t N u m b e r : 3 . I F S C C o d e : 4 . B r a n c h N a m e : E v e r y t e a m m u s t r e g i s t e r o n l i n e t h r o u g h t h e o f f i c i a l K s h i t i j w e b s i t e t o p a r t i c i p a t e i n t h e c o m p e t i t i o n . U p o n r e g i s t r a t i o n , a T e a m I D w i l l b e a l l o c a t e d , w h i c h m u s t b e u s e d f o r f u t u r e r e f e r e n c e s . T h e d e c i s i o n s o f t h e o r g a n i z e r s o r j u d g e s s h a l l b e c o n s i d e r e d f i n a l a n d b i n d i n g o n a l l p a r t i c i p a n t s . K s h i t i j , I I T K h a r a g p u r , w i l l n o t b e h e l d r e s p o n s i b l e f o r a n y l a t e , l o s t , o r m i s d i r e c t e d e n t r i e s . A l l s t u d e n t s w i t h a v a l i d i d e n t i t y c a r d f r o m t h e i r r e s p e c t i v e e d u c a t i o n a l i n s t i t u t i o n s a r e e l i g i b l e t o p a r t i c i p a t e i n t h e c o m p e t i t i o n . E a c h t e a m c a n h a v e a m a x i m u m o f 4 m e m b e r s . P r i z e M o n e y T e a m S p e c i f i c a t i o n s G e n e r a l R u l e s a n d E l i g i b i l i t y",
+      "page": 2,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "fa2a6eb90f",
+      "document_id": "bd67bb1334",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "43c04a04a3",
+      "document_id": "e710ee5d86",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "f049b71e50",
+      "document_id": "a55a8f72d2",
+      "filename": "SB Collect.pdf",
+      "type": "pdf",
+      "text": "e-Receipt for State Bank Collect Payment SIKKIM MANIPAL INSTITUTE OF TECHNOLOGY MAZITAR, RANGPO, , RANGPO-737136 Date: 29-Dec-2025 SBCollect Reference Number : DUP0070045 Category : SUPPLEMENTARY EXAMINATION Amount : 1200 Registration No : 202500071 Name of Student : Srijita Paul Course : BTECH Branch : Mechanical Current Semester : I No of subject applying : 1 Subject Code 1 : PH101A1 Subject Title 1 : ENGINEERING PHYSICS Mobile No. : 7363861152 e.mail id. : paulsrijita398@gmail.com SUPPLEMENTARY EXAM FEE : 1000 Late Fee : 200.0 Transaction charge : 0.00 Total Amount (In Figures) : 1,200.00 Total Amount (In words) : Rupees One Thousand Two Hundred Only R k",
+      "page": 1,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "c939da8361",
+      "document_id": "a55a8f72d2",
+      "filename": "SB Collect.pdf",
+      "type": "pdf",
+      "text": "Remarks : Notification 1: 1.Students who can appear exam offline should only apply. Notification 2: 2. Supple. fees is Rs. 1000/-per subject. 3. Students should fill the data correctly. Incomplete details and incorrect payment shall be rejected 4.Exam Fee once paid is non .refundable and non adjustable. Thank you for choosing SB Collect. If you have any query / grievances regarding the transaction, please contact us Toll-free helpline number i.e. 1800-1111-09 / 1800 - 1234/1800 2100 Email -: sbcollect@sbi.co.in",
+      "page": 2,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "c9888f0bad",
+      "document_id": "4777b8b98a",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "22c022f3eb",
+      "document_id": "a20ef4c74e",
+      "filename": "example.pdf",
+      "type": "pdf",
+      "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
       "page": null,
       "section": null,
       "relevanceScore": 0.0
