@@ -1,0 +1,7 @@
+# Ensure JSON files are handled with LF line endings and UTF-8 encoding
+*.json text eol=lf encoding=UTF-8
+backend/data/*.json text eol=lf encoding=UTF-8 merge=union
+
+# Prevent these from being modified by git diff
+backend/data/knowledge_state.json merge=ours
+backend/data/uploads/* binary
