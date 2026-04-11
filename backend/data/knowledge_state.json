@@ -1,0 +1,69 @@
+{
+  "documents": [
+    {
+      "id": "792c174bd9",
+      "filename": "sample.txt",
+      "type": "txt",
+      "size": 41,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T09:55:40.960474Z",
+      "summary": "Alpha beta gamma. Refunds within 30 days."
+    },
+    {
+      "id": "528afb3151",
+      "filename": "ragbase_ui.html",
+      "type": "html",
+      "size": 41560,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T10:27:18.634075Z",
+      "summary": "RAGBase — AI Knowledge Interface R RAGBase Beta New conversation Today RAG Chunking Strategy Shared Workspace Design Yesterday Vector Store Comparison Access Control & RBAC Retrieval Benchmarks Q1 Personal Team Org AK Arjun K. Admin · Team Plan RAG Chunking S..."
+    },
+    {
+      "id": "8c069a94a8",
+      "filename": "ragbase_ui.html",
+      "type": "html",
+      "size": 41560,
+      "pages": null,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T10:35:01.295109Z",
+      "summary": "RAGBase — AI Knowledge Interface R RAGBase Beta New conversation Today RAG Chunking Strategy Shared Workspace Design Yesterday Vector Store Comparison Access Control & RBAC Retrieval Benchmarks Q1 Personal Team Org AK Arjun K. Admin · Team Plan RAG Chunking S..."
+    }
+  ],
+  "chunks": [
+    {
+      "id": "31460e9eaf",
+      "document_id": "792c174bd9",
+      "filename": "sample.txt",
+      "type": "txt",
+      "text": "Alpha beta gamma. Refunds within 30 days.",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "8e9346ab99",
+      "document_id": "528afb3151",
+      "filename": "ragbase_ui.html",
+      "type": "html",
+      "text": "RAGBase — AI Knowledge Interface R RAGBase Beta New conversation Today RAG Chunking Strategy Shared Workspace Design Yesterday Vector Store Comparison Access Control & RBAC Retrieval Benchmarks Q1 Personal Team Org AK Arjun K. Admin · Team Plan RAG Chunking Strategy Retrieval Live 5 Sources Team Workspace What do you want to know? Ask anything across your knowledge base — documents, team notes, and live sources are all retrieved and grounded before every answer. ✂️ Chunking strategies Best approach for legal, medical, or code documents 🔐 Access control Understand RBAC and chunk-level permissions 🔍 Hybrid retrieval BM25 vs semantic vs hybrid fusion approaches 📂 Workspace activity Recent uploads and team contributions Vector DB connected 12 docs · 847 chunks Re-index pending Model: claude-sonnet-4 · Retrieval: Hybrid BM25 + Semantic · Reranker: On Web Search Upload Doc Deep Reasoning Cite Sources Memory Workspace Enter to send · Shift+Enter for new line · Searching across 12 docs in Team Workspace Workspace Docs Members Activity Settings",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "e8cac3ab50",
+      "document_id": "8c069a94a8",
+      "filename": "ragbase_ui.html",
+      "type": "html",
+      "text": "RAGBase — AI Knowledge Interface R RAGBase Beta New conversation Today RAG Chunking Strategy Shared Workspace Design Yesterday Vector Store Comparison Access Control & RBAC Retrieval Benchmarks Q1 Personal Team Org AK Arjun K. Admin · Team Plan RAG Chunking Strategy Retrieval Live 5 Sources Team Workspace What do you want to know? Ask anything across your knowledge base — documents, team notes, and live sources are all retrieved and grounded before every answer. ✂️ Chunking strategies Best approach for legal, medical, or code documents 🔐 Access control Understand RBAC and chunk-level permissions 🔍 Hybrid retrieval BM25 vs semantic vs hybrid fusion approaches 📂 Workspace activity Recent uploads and team contributions Vector DB connected 12 docs · 847 chunks Re-index pending Model: claude-sonnet-4 · Retrieval: Hybrid BM25 + Semantic · Reranker: On Web Search Upload Doc Deep Reasoning Cite Sources Memory Workspace Enter to send · Shift+Enter for new line · Searching across 12 docs in Team Workspace Workspace Docs Members Activity Settings",
+      "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    }
+  ]
+}

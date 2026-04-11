@@ -1,334 +1,158 @@
-# 🧠 KNOWLEDGE OS — Product Requirements Document (PRD)
+# KNOWLEDGE OS - Product Requirements Document (PRD)
 
----
-
-## 🚀 Product Overview
+## Product Overview
 
 **Product Name:** Knowledge OS  
-**Category:** AI-powered Knowledge Retrieval System (Agentic RAG)  
+**Category:** Local document retrieval and chat system
 
 **Description:**  
-Knowledge OS is a multi-agent, self-improving Retrieval-Augmented Generation (RAG) system designed to solve the problem of fragmented organizational knowledge. It enables users to query distributed documents (PDFs, HTML, Confluence exports) and receive accurate, cited, and explainable answers.
+Knowledge OS is a document-backed chat system that lets users upload PDF, HTML, and text files, then ask questions over the ingested content. The current implementation focuses on a working local demo: document upload, chunking with LlamaIndex, local retrieval, and cited answers in the UI.
 
----
+## Problem Statement
 
-## 🎯 Problem Statement
+Organizations waste time because knowledge is spread across many files and formats:
 
-Organizations face major inefficiencies due to:
+- Important documents are hard to search
+- Answers are buried in PDFs, HTML pages, and text exports
+- Teams need a fast way to inspect source passages
+- Demo projects often overpromise and underdeliver on the ingestion pipeline
 
-- Knowledge scattered across multiple platforms (PDFs, Confluence, docs)
-- Time wasted manually searching for answers
-- Conflicting or outdated information
-- Lack of trust in AI-generated responses
-
----
-
-## 💡 Solution
+## Solution
 
 Knowledge OS provides:
 
-- Centralized knowledge access
-- Multi-agent intelligent retrieval
-- Citation-backed answers
-- Conflict detection and validation
-- Continuous improvement through feedback
+- A local ingestion backend
+- PDF, HTML, and text support
+- LlamaIndex-based chunking
+- Source-backed answers in chat
+- A clean upload and retrieval workflow
 
----
+## Goals and Success Metrics
 
-## 🏆 Goals & Success Metrics
+### Goals
 
-### Goals:
-- Reduce knowledge search time
-- Improve trust in AI-generated answers
-- Provide explainable and verifiable outputs
+- Make document ingestion reliable
+- Keep the demo simple enough to run locally
+- Return answers with visible source snippets
+- Avoid external AI dependencies in the core flow
 
-### Metrics:
-- ≥ 90% responses include citations
-- ≥ 70% reduction in search time (demo-based)
-- Visible improvement through feedback loop
+### Metrics
 
----
+- Upload and indexing complete successfully for supported formats
+- Retrieved answers include source references
+- The app runs end-to-end with only local services
 
-## 🏗️ System Architecture
-
-### Agentic RAG Pipeline
-
-1. **Planning Agent**
-   - Detect query intent
-   - Select retrieval strategy
-
-2. **Query Decomposition Agent**
-   - Break complex queries into sub-queries
-
-3. **Retrieval Agent**
-   - Hybrid search (vector + keyword)
-
-4. **Learning Re-Ranker**
-   - Adjust ranking using feedback and metadata
-
-5. **Synthesis Agent**
-   - Generate final response using LLM
-   - Perform multi-hop reasoning
-
-6. **Validation Layer**
-   - Detect contradictions
-   - Compute confidence score
-   - Calculate answer coverage
-
-7. **Response Formatter**
-   - Structure outputs (summary / detailed / bullet)
-
----
-
-## ⚙️ Tech Stack
+## Current Architecture
 
 ### Frontend
-- Next.js (React)
+
+- Vite + React + TypeScript
 - Tailwind CSS
+- shadcn/ui
+- Upload page and chat page connected to the backend
 
 ### Backend
-- FastAPI (Python)
 
-### AI/ML
-- LangChain (agent orchestration)
-- LlamaIndex (document ingestion)
-- HuggingFace (LLMs: Mistral / LLaMA)
-- FAISS (vector database)
+- Small Python API server
+- Local file storage for uploaded documents
+- JSON-backed state for documents and chunks
+- API routes for health, document listing, upload, and chat
 
-### Database
-- MongoDB
+### Document Processing
 
-### Optional
-- Redis (caching)
-- Docker (deployment)
+- PDF text extraction via `pypdf`
+- HTML parsing via Python standard library tools
+- Text file ingestion via direct file reads
+- Chunking via LlamaIndex `SentenceSplitter`
 
----
+## Ingestion Flow
 
-## 📂 Document Ingestion
+1. User uploads a file
+2. Backend stores the file locally
+3. File content is extracted
+4. LlamaIndex splits the content into chunks
+5. Chunks are stored in local JSON state
+6. Chat queries search the stored chunks
+7. Matching chunks are returned as sources
 
-### Supported Formats:
+### Supported Formats
+
 - PDF
 - HTML
-- Text files
+- TXT
 
-### Pipeline:
-1. User Input Layer
-   ↓
-2. Context & Memory Layer
-   ↓
-3. Intent Classification Agent
-   ↓
-4. Planning Agent
-   ↓
-5. Query Decomposition Agent
-   ↓
-6. Query Optimization Layer
-   ↓
-7. Retrieval Agent (Hybrid Search)
-   ↓
-8. Learning Re-Ranker (Feedback-Aware)
-   ↓
-9. Multi-Hop Reasoning Layer
-   ↓
-10. Synthesis Agent (LLM)
-   ↓
-11. Validation Layer
-   ↓
-12. Post-Processing Layer
-   ↓
-13. Response Delivery (UI)
-   ↓
-14. Feedback & Learning Loop
+### Metadata Captured
 
-### Metadata:
-- Source name
-- Page number
-- Timestamp
+- Source filename
+- Page number when available
 - Document type
+- Timestamp
+- Chunk count
 
----
+## Chat System
 
-## 💬 Chat System UI
+### Layout
 
-### Layout:
-- **Left Sidebar**
-  - Chat history
-  - Workspace selector (future)
+- Left sidebar for session navigation
+- Main conversation area
+- Source panel for snippets and metadata
 
-- **Main Area**
-  - Conversation UI
+### Response Behavior
 
-- **Right Panel**
-  - Sources
-  - Confidence score
-  - Coverage indicator
-  - Insights
+- Answers are based on retrieved chunks
+- Source snippets are shown in the UI
+- Confidence and coverage labels are preserved in the interface
+- Demo fallback data is used if the backend is unavailable
 
----
+## Core Features
 
-## 🧠 Core Features (Mandatory)
+1. Document upload and management
+2. Local document ingestion
+3. Chunk-based retrieval
+4. Source citations and snippets
+5. Context-aware follow-up support
 
-1. Semantic search (vector-based)
-2. Multi-agent RAG pipeline
-3. Citation-based answers
-4. Highlighted source text
-5. Context-aware follow-ups
+## Current Status
 
----
+### Completed
 
-## 🚀 High-Impact Features
+- Frontend app scaffolding
+- Landing page
+- Chat UI
+- Upload UI
+- Local backend
+- LlamaIndex chunking
+- API integration between frontend and backend
+- Gemini removal from the app flow
 
-6. Query decomposition  
-7. Hybrid search (vector + keyword)  
-8. Confidence score  
-9. Answer coverage indicator  
-10. Explainable retrieval  
+### In Progress / To Do
 
----
+- Persistent storage beyond local JSON
+- Vector search
+- Higher quality citations and highlighting
+- Automated tests for backend and upload flow
+- Deployment setup
 
-## 💣 Innovative Features
+## Future Enhancements
 
-11. **Contradiction Detection**
-- Detect conflicting info across documents
+- Vector database integration
+- Hybrid retrieval
+- Better ranking and reranking
+- Confidence scoring
+- Feedback loop
+- Contradiction detection
+- Multi-hop reasoning
+- Workspace support
 
-12. **Multi-Hop Reasoning**
-- Combine multiple sources for answers
+## Constraints
 
-13. **Self-Healing Retrieval**
-- Retry retrieval if confidence is low
-
-14. **Temporal Awareness**
-- Prioritize recent documents
-
-15. **Knowledge Gap Detection**
-- Identify missing data and suggest uploads
-
-16. **Adaptive Retrieval**
-- Adjust search strategy dynamically
-
----
-
-## 🧠 Learning System
-
-### Feedback Loop:
-- 👍 / 👎 on responses
-
-### Stored Data:
-- Query
-- Answer
-- Documents used
-- Rating
-
-### Behavior:
-- Boost high-rated documents
-- Down-rank low-rated ones
-
----
-
-## 💡 User Experience Features
-
-17. Answer modes:
-- Summary
-- Detailed
-- Bullet points
-
-18. Interactive refinement:
-- Simplify
-- Expand
-- Examples
-
-19. Highlighted source snippets  
-
-20. Suggested follow-up queries  
-
----
-
-## 🌐 Workspace (Future Feature)
-
-### Concept:
-Shared knowledge environment
-
-### Features:
-- Shared document repository
-- Query history
-- Saved answers
-
-### Data Structure:
-- Workspaces
-- Queries
-- Saved insights
-
-### Future Enhancements:
-- Role-based access
-- Team analytics
-- Collaboration insights
-
----
-
-## 🎨 Landing Page Requirements
-
-### Hero Section:
-- Headline:
-  "Your Organization’s Knowledge, Instantly Searchable"
-
-- Subtext:
-  "Ask anything. Get accurate, cited answers from all your documents."
-
-- CTA:
-  - Get Started
-  - Upload Documents
-
----
-
-### Features Section:
-- Multi-agent AI
-- Citation-based answers
-- Conflict detection
-- Learning system
-
----
-
-### Demo Section:
-- Chat preview
-- Source highlighting
-
----
-
-### Comparison Section:
-- ChatGPT vs Knowledge OS
-
----
-
-### Footer:
-- Minimal and clean
-
----
-
-## 🎯 Differentiation from ChatGPT
-
-| Feature | ChatGPT | Knowledge OS |
-|--------|--------|-------------|
-| Uses user documents | ❌ | ✅ |
-| Citations | ❌ | ✅ |
-| Conflict detection | ❌ | ✅ |
-| Learning from feedback | ❌ | ✅ |
-| Multi-agent system | ❌ | ✅ |
-
----
-
-## ⚠️ Constraints
-
-- Must be hackathon-feasible
+- Must stay hackathon-feasible
 - Avoid overengineering
-- Focus on working demo
+- Prefer a working local demo over complex infrastructure
 
----
-
-## 🏆 Final Positioning
+## Final Positioning
 
 Knowledge OS is not just a chatbot.
 
-It is:
-> A self-improving, explainable, and context-aware knowledge system for modern organizations.
+It is a local, explainable document retrieval system with a simple chat interface and a practical ingestion pipeline.
 
----

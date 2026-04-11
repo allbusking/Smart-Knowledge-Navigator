@@ -5,7 +5,7 @@ export interface Source {
   section?: string;
   snippet: string;
   relevanceScore: number;
-  type: "pdf" | "html" | "text" | "docx" | "image";
+  type: "pdf" | "html" | "txt" | "text" | "docx" | "image";
 }
 
 export interface AgentStep {
@@ -44,5 +44,5 @@ export interface UploadedDocument {
   pages?: number;
   chunks?: number;
   status: "uploading" | "processing" | "ready" | "error";
-  uploadedAt: Date;
+  uploadedAt: Date | string;
 }

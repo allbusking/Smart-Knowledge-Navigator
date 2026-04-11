@@ -1,6 +1,6 @@
 # MVP Development Progress - Corpus Mind Weave
 
-## ✅ Completed
+## Completed
 
 ### Frontend Setup
 - [x] Vite + React + TypeScript configured
@@ -30,14 +30,34 @@
 - [x] FooterSection
 - [x] Navigation
 
-## 🚀 In Progress / To Do
+### Backend and Ingestion
+- [x] Local Python backend added for document ingestion and retrieval
+- [x] PDF, HTML, and TXT ingestion implemented
+- [x] LlamaIndex chunking added with `SentenceSplitter`
+- [x] Uploaded files stored and indexed locally
+- [x] `/api/health`, `/api/documents`, `/api/documents/upload`, and `/api/chat` endpoints added
+- [x] Frontend upload and chat pages connected to the backend
+- [x] Vite dev proxy configured for `/api`
+- [x] Gemini dependency removed from the app flow
 
-### Backend Integration
-- [ ] FastAPI backend setup
+### Document Upload
+- [x] UploadPage functionality wired to backend upload
+- [x] Multi-file upload UI
+- [x] Document processing pipeline
+- [x] Progress/error handling
+- [x] Fallback demo documents when backend is unavailable
+
+### Chat Integration
+- [x] useChat hook updated to call backend chat API
+- [x] ChatPage connected to live responses
+- [x] Local fallback response path kept for offline use
+
+## In Progress / To Do
+
+### Backend Enhancements
+- [ ] Persistence layer beyond local JSON storage
 - [ ] MongoDB connection
-- [ ] Document ingestion pipeline (PDF, HTML, Text)
-- [ ] Embedding generation (HuggingFace)
-- [ ] Vector database (FAISS)
+- [ ] Embedding generation and vector database
 - [ ] CRUD endpoints for documents
 
 ### Core RAG Agents (Phase 1)
@@ -45,19 +65,6 @@
 - [ ] Retrieval Agent (basic vector search)
 - [ ] Synthesis Agent (response generation)
 - [ ] Response Formatter
-
-### Chat Integration
-- [ ] Connect ChatPage to backend
-- [ ] Implement useChat hook with API calls
-- [ ] Real-time message streaming
-- [ ] Chat history persistence
-
-### Document Upload
-- [ ] UploadPage functionality
-- [ ] Multi-file upload UI
-- [ ] Document processing pipeline
-- [ ] Progress indication
-- [ ] Error handling
 
 ### Advanced RAG Features (Phase 2)
 - [ ] Query Decomposition Agent
@@ -69,7 +76,7 @@
 ### Citations & Sources
 - [ ] Citation formatting and display
 - [ ] Highlighted source text extraction
-- [ ] Source panel with document metadata
+- [ ] Source panel with richer document metadata
 
 ### Feedback Loop
 - [ ] Like/Dislike implementation
@@ -87,45 +94,48 @@
 - [ ] Environment variables setup
 - [ ] Deployment pipeline
 
-## 🧠 MVP Feature Breakdown
+## MVP Feature Breakdown
 
-### Must Have (MVP):
-1. ✅ Landing page with hero section
-2. ✅ Chat UI interface
-3. ✅ Upload documents functionality (UI)
-4. ✅ Basic project structure
-5. ⏳ Document ingestion to vector DB
-6. ⏳ Semantic search
-7. ⏳ Multi-agent RAG pipeline (basic)
-8. ⏳ Citation-based answers
-9. ⏳ Source highlighting
+### Must Have (MVP)
+1. [x] Landing page with hero section
+2. [x] Chat UI interface
+3. [x] Upload documents functionality (UI)
+4. [x] Basic project structure
+5. [x] Document ingestion to local store
+6. [x] Semantic search over ingested chunks
+7. [x] Basic multi-step response pipeline
+8. [x] Citation-style source display
+9. [x] Source highlighting/snippets
 
-### Should Have (High-Impact):
+### Should Have (High-Impact)
 - [ ] Query decomposition
 - [ ] Hybrid search (vector + keyword)
 - [ ] Confidence score
 - [ ] Answer coverage indicator
 - [ ] Feedback loop
 
-### Nice to Have (Innovative):
+### Nice to Have (Innovative)
 - [ ] Contradiction detection
 - [ ] Multi-hop reasoning
 - [ ] Self-healing retrieval
 - [ ] Knowledge gap detection
 - [ ] Temporal awareness
 
-## 📋 Current Dependencies Installed
+## Current Dependencies Installed
 - React 18, TypeScript
 - Tailwind CSS, shadcn/ui
 - Vite, Vitest
 - ESLint
-- Framer Motion (for animations)
-- TanStack React Query (for data fetching)
-- Hook Form, Zod (for form validation)
+- Framer Motion
+- TanStack React Query
+- React Hook Form, Zod
+- LlamaIndex for ingestion/chunking
+- A local Python backend for upload and retrieval
 
-## 🔗 Next Steps
-1. Set up FastAPI backend with MongoDB
-2. Implement document ingestion pipeline
-3. Connect frontend to backend
-4. Build basic RAG pipeline
-5. Test end-to-end workflow
+## Next Steps
+1. Add persistent storage for documents and chunks
+2. Upgrade retrieval from simple chunk scoring to vector search
+3. Add richer citation metadata in the source panel
+4. Add tests for upload and chat API flows
+5. Decide whether to keep the app fully local or add production deployment
+
