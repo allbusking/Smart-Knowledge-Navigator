@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 import tempfile
 import logging
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from fastapi import FastAPI, File, UploadFile, HTTPException, Form
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,19 +23,28 @@ logger = logging.getLogger(__name__)
 # Import knowledge store
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    try:
-        from backend.knowledge_store_mongo import STORE
-        logger.info("✅ Using MongoDB knowledge store")
-    except Exception as e:
-        logger.warning(f"⚠️  MongoDB not available: {e}. Falling back to JSON store.")
-        from backend.knowledge_store import STORE
+    from llm_flan import classify_intent
+    from retriever import retrieve
+    from synthesizer import generate_answer
 else:
-    try:
-        from .knowledge_store_mongo import STORE
-        logger.info("✅ Using MongoDB knowledge store")
-    except Exception as e:
-        logger.warning(f"⚠️  MongoDB not available: {e}. Falling back to JSON store.")
-        from .knowledge_store import STORE
+    from llm_flan import classify_intent
+    from retriever import retrieve
+    from synthesizer import generate_answer
+
+try:
+    if __package__ is None or __package__ == "":
+        from backend.store import STORE, STORE_KIND
+    else:
+        from .store import STORE, STORE_KIND
+    STORE_IMPORT_ERROR = None
+except Exception as exc:
+    STORE = None
+    STORE_KIND = "unavailable"
+    STORE_IMPORT_ERROR = exc
+    logger.warning(
+        "Knowledge store unavailable; continuing with chat-only pipeline support: %s",
+        exc,
+    )
 
 
 # ============================================================================
@@ -55,14 +64,8 @@ class ChunkResponse(BaseModel):
 
 
 class SourceResponse(BaseModel):
-    """Source citation"""
-    id: str
-    filename: str
-    page: Optional[int] = None
-    section: Optional[str] = None
-    snippet: str
-    relevanceScore: float
-    type: str
+    text: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class DocumentResponse(BaseModel):
@@ -78,35 +81,21 @@ class DocumentResponse(BaseModel):
     summary: str
 
 
-class AgentStep(BaseModel):
-    """Agent execution step"""
-    agent: str
-    status: str
-    detail: str
-    duration: int
-
-
 class ChatRequest(BaseModel):
-    """Chat request payload"""
-    message: str = Field(..., min_length=1, description="User message")
-    mode: str = Field(default="summary", description="Answer mode: summary, detailed, etc.")
+    query: str = Field(..., min_length=1, description="User query")
 
 
 class ChatResponse(BaseModel):
-    """Chat response payload"""
-    content: str
+    intent: str
+    answer: str
     sources: List[SourceResponse]
-    confidenceScore: float = 0.0
-    coverageInfo: str = ""
-    contradictions: List[str] = Field(default_factory=list)
-    agentSteps: List[AgentStep] = Field(default_factory=list)
-    answerMode: str = "summary"
 
 
 class HealthResponse(BaseModel):
     """Health check response"""
     status: str
     documents: int
+    store: str
 
 
 class DocumentsListResponse(BaseModel):
@@ -146,6 +135,14 @@ app.add_middleware(
 @app.on_event("startup")
 async def startup_event():
     """Initialize MongoDB connection on app startup"""
+    if STORE is None:
+        logger.warning("Skipping store startup because store import failed: %s", STORE_IMPORT_ERROR)
+        return
+
+    if STORE_KIND != "mongodb":
+        logger.warning("Starting API with %s knowledge store", STORE_KIND)
+        return
+
     try:
         from backend.db import get_mongo_client, init_indexes
         
@@ -182,13 +179,17 @@ async def health():
     """Health check endpoint"""
     return {
         "status": "ok",
-        "documents": len(STORE.list_documents()),
+        "documents": len(STORE.list_documents()) if STORE is not None else 0,
+        "store": STORE_KIND,
     }
 
 
 @app.get("/api/documents", response_model=DocumentsListResponse)
 async def list_documents():
     """List all uploaded documents"""
+    if STORE is None:
+        raise HTTPException(status_code=503, detail="Knowledge store is unavailable")
+
     docs = STORE.list_documents()
     return {
         "documents": [
@@ -220,6 +221,8 @@ async def upload_documents(files: List[UploadFile] = File(...)):
     """
     if not files:
         raise HTTPException(status_code=400, detail="No files provided")
+    if STORE is None:
+        raise HTTPException(status_code=503, detail="Knowledge store is unavailable")
 
     uploaded = []
     errors = []
@@ -280,39 +283,29 @@ async def upload_documents(files: List[UploadFile] = File(...)):
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
-    """
-    Chat endpoint for querying the knowledge base
-    
-    Supports:
-    - message: User query
-    - mode: Answer mode (summary, detailed, etc.)
-    """
-    message = request.message.strip()
-    if not message:
-        raise HTTPException(status_code=400, detail="Message cannot be empty")
+    query = request.query.strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="Query cannot be empty")
 
     try:
-        result = STORE.answer(message, request.mode)
-        
-        # Convert to response model
+        intent = classify_intent(query)
+        chunks = retrieve(query)
+        result = generate_answer(query, chunks, intent)
+
         return ChatResponse(
-            content=result.get("content", ""),
             sources=[
-                SourceResponse(**source) 
+                SourceResponse(**source)
                 for source in result.get("sources", [])
             ],
-            confidenceScore=result.get("confidenceScore", 0.0),
-            coverageInfo=result.get("coverageInfo", ""),
-            contradictions=result.get("contradictions", []),
-            agentSteps=[
-                AgentStep(**step)
-                for step in result.get("agentSteps", [])
-            ],
-            answerMode=result.get("answerMode", "summary"),
+            intent=intent,
+            answer=result.get("answer", "Not found in documents"),
         )
+    except ValueError as e:
+        logger.warning(f"Invalid chat request: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         logger.error(f"Error processing chat request: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Failed to process chat request")
 
 
 # ============================================================================

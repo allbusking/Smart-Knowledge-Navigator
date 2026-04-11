@@ -16,15 +16,12 @@ import numpy as np
 from typing import Any, Dict, Iterable, List, Optional
 from datetime import datetime
 
-from llama_index.core.node_parser import SentenceSplitter
-from llama_index.core.schema import TextNode
-
 # Import MongoDB connection
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from backend.db import get_database, init_indexes
     from backend.embeddings import generate_embeddings
-    from backend.vector_store import add_vectors, search_vectors
+    from backend.vector_store import add_vectors, rebuild_index_from_embeddings, search_vectors
     from backend.knowledge_store import (
         _HTMLTextExtractor,
         _slugify_filename,
@@ -35,13 +32,16 @@ if __package__ is None or __package__ == "":
         _chunk_text,
         _score_chunk,
         _make_snippet,
+        _build_answer_prompt,
+        ParsedDocument,
         ChunkRecord,
         DocumentRecord,
     )
+    from services.llm import generate_text
 else:
     from .db import get_database, init_indexes
     from .embeddings import generate_embeddings
-    from .vector_store import add_vectors, search_vectors
+    from .vector_store import add_vectors, rebuild_index_from_embeddings, search_vectors
     from .knowledge_store import (
         _HTMLTextExtractor,
         _slugify_filename,
@@ -52,21 +52,14 @@ else:
         _chunk_text,
         _score_chunk,
         _make_snippet,
+        _build_answer_prompt,
+        ParsedDocument,
         ChunkRecord,
         DocumentRecord,
     )
+    from services.llm import generate_text
 
 logger = logging.getLogger(__name__)
-
-# Cache the splitter
-_SPLITTER_CACHE: Optional[SentenceSplitter] = None
-
-def _get_splitter() -> SentenceSplitter:
-    global _SPLITTER_CACHE
-    if _SPLITTER_CACHE is None:
-        _SPLITTER_CACHE = SentenceSplitter(chunk_size=800, chunk_overlap=120)
-    return _SPLITTER_CACHE
-
 
 # ============================================================================
 # MongoDB Knowledge Store
@@ -144,7 +137,7 @@ class MongoKnowledgeStore:
         copy_time = time.time() - copy_start
         logger.info(f"  ✓ File copied in {copy_time:.2f}s")
 
-        documents: List[tuple] = []
+        documents: List[tuple[ParsedDocument, Optional[int]]] = []
         pages: Optional[int] = None
         
         # Parse file based on type
@@ -153,7 +146,7 @@ class MongoKnowledgeStore:
             try:
                 page_texts = _extract_pdf_pages(stored_path)
                 documents = [
-                    (TextNode(text=page_text), index + 1)
+                    (ParsedDocument(text=page_text), index + 1)
                     for index, page_text in enumerate(page_texts)
                     if page_text.strip()
                 ]
@@ -163,26 +156,26 @@ class MongoKnowledgeStore:
             except Exception as e:
                 logger.warning(f"  ⚠ PDF parsing failed: {e}. Trying as text...")
                 try:
-                    documents = [(TextNode(text=_extract_html_text(stored_path)), None)]
+                    documents = [(ParsedDocument(text=_extract_html_text(stored_path)), None)]
                 except Exception:
-                    documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+                    documents = [(ParsedDocument(text=_load_text_file(stored_path)), None)]
                 pages = None
         elif file_type == "html":
             parse_start = time.time()
             try:
-                documents = [(TextNode(text=_extract_html_text(stored_path)), None)]
+                documents = [(ParsedDocument(text=_extract_html_text(stored_path)), None)]
                 parse_time = time.time() - parse_start
                 logger.info(f"  ✓ HTML parsed in {parse_time:.2f}s")
             except Exception:
                 logger.warning(f"  ⚠ HTML parsing failed. Trying as plain text...")
-                documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+                documents = [(ParsedDocument(text=_load_text_file(stored_path)), None)]
             pages = None
         elif file_type in {"txt", "text"}:
-            documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+            documents = [(ParsedDocument(text=_load_text_file(stored_path)), None)]
             pages = None
         else:
             try:
-                documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+                documents = [(ParsedDocument(text=_load_text_file(stored_path)), None)]
                 pages = None
             except Exception as e:
                 raise ValueError(f"Could not parse file {filename}: {e}")
@@ -212,14 +205,9 @@ class MongoKnowledgeStore:
             chunk_texts = [c["text"] for c in chunks]
             embeddings = generate_embeddings(chunk_texts)
             
-            # Store embeddings in each chunk and add to vector index
-            chunk_ids = []
+            # Attach embeddings so every chunk stored in MongoDB is fully indexed.
             for chunk, embedding in zip(chunks, embeddings):
                 chunk["embedding"] = embedding.tolist()  # Store as list in MongoDB
-                chunk_ids.append(chunk["id"])
-            
-            # Add to FAISS index
-            add_vectors(chunk_ids, embeddings)
             embed_time = time.time() - embed_start
             logger.info(f"  ✓ Embeddings generated in {embed_time:.2f}s")
 
@@ -251,6 +239,15 @@ class MongoKnowledgeStore:
             self.db.documents.insert_one(record.__dict__)
             if chunks:
                 self.db.chunks.insert_many(chunks)
+
+                # Keep FAISS aligned with the authoritative MongoDB chunk set.
+                indexed_chunks = list(
+                    self.db.chunks.find(
+                        {"embedding": {"$exists": True}},
+                        {"_id": 0, "id": 1, "embedding": 1},
+                    )
+                )
+                rebuild_index_from_embeddings(indexed_chunks)
             
             state_time = time.time() - state_start
             logger.info(f"  ✓ State saved in {state_time:.2f}s")
@@ -359,9 +356,7 @@ class MongoKnowledgeStore:
                 "answerMode": mode,
             }
 
-        # Fallback response for demo
-        content = f"Based on the {len(sources)} relevant documents found, here's what I found:\n\n"
-        content += "\n".join([f"- {source['snippet'][:100]}..." for source in sources])
+        content = self._generate_answer(query, sources, mode)
 
         confidence = min(0.55 + (len(sources) * 0.12), 0.96)
         return {
@@ -373,6 +368,19 @@ class MongoKnowledgeStore:
             "agentSteps": agent_steps,
             "answerMode": mode,
         }
+
+    def _generate_answer(self, query: str, sources: List[Dict[str, Any]], mode: str) -> str:
+        prompt = _build_answer_prompt(query, sources, mode)
+        try:
+            response = generate_text(prompt, max_new_tokens=300, temperature=0.3)
+            if response:
+                return response
+        except Exception as exc:
+            logger.warning("Falling back to MongoDB snippet synthesis because Hugging Face generation failed: %s", exc)
+
+        content = f"Based on the {len(sources)} relevant documents found, here's what I found:\n\n"
+        content += "\n".join([f"- {source['snippet'][:100]}..." for source in sources])
+        return content
 
 
 # Create global store instance

@@ -10,8 +10,13 @@ import time
 import logging
 from typing import Any, Dict, Iterable, List, Optional
 
-from llama_index.core.node_parser import SentenceSplitter
-from llama_index.core.schema import TextNode
+if __package__ is None or __package__ == "":
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from services.llm import generate_text
+else:
+    from services.llm import generate_text
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -27,15 +32,35 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 DEFAULT_CHUNK_SIZE = 800
 DEFAULT_CHUNK_OVERLAP = 120
 MAX_SNIPPET_CHARS = 260
+MAX_PROMPT_SNIPPET_CHARS = 700
 
-# Cache the splitter to avoid recreating it on every file upload
-_SPLITTER_CACHE: Optional[SentenceSplitter] = None
+def _build_answer_prompt(query: str, sources: List[Dict[str, Any]], mode: str) -> str:
+    mode_instruction = {
+        "summary": "Give a concise answer in 1-2 short paragraphs.",
+        "detailed": "Give a detailed but grounded answer with clear structure.",
+        "bullets": "Answer using short bullet points.",
+    }.get(mode, "Give a concise grounded answer.")
 
-def _get_splitter() -> SentenceSplitter:
-    global _SPLITTER_CACHE
-    if _SPLITTER_CACHE is None:
-        _SPLITTER_CACHE = SentenceSplitter(chunk_size=DEFAULT_CHUNK_SIZE, chunk_overlap=DEFAULT_CHUNK_OVERLAP)
-    return _SPLITTER_CACHE
+    context_blocks = []
+    for index, source in enumerate(sources, start=1):
+        location = source["filename"]
+        if source.get("page"):
+            location = f"{location} page {source['page']}"
+        if source.get("section"):
+            location = f"{location}, section {source['section']}"
+        snippet = source["snippet"][:MAX_PROMPT_SNIPPET_CHARS]
+        context_blocks.append(f"[Source {index}] {location}\n{snippet}")
+
+    context = "\n\n".join(context_blocks)
+    return (
+        "You are answering a user question using only the retrieved document evidence.\n"
+        f"{mode_instruction}\n"
+        "If the evidence is incomplete, say so briefly.\n"
+        "Do not invent facts beyond the context.\n\n"
+        f"Question: {query}\n\n"
+        f"Context:\n{context}\n\n"
+        "Answer:"
+    )
 
 
 @dataclass
@@ -61,6 +86,11 @@ class DocumentRecord:
     status: str
     uploadedAt: str
     summary: str
+
+
+@dataclass
+class ParsedDocument:
+    text: str
 
 
 class _HTMLTextExtractor(HTMLParser):
@@ -167,8 +197,44 @@ def _extract_pdf_pages(path: Path) -> List[str]:
 
 
 def _chunk_text(text: str) -> List[str]:
-    splitter = _get_splitter()
-    return [chunk.strip() for chunk in splitter.split_text(text) if chunk.strip()]
+    normalized = re.sub(r"\s+", " ", text).strip()
+    if not normalized:
+        return []
+
+    sentences = re.split(r"(?<=[.!?])\s+", normalized)
+    chunks: List[str] = []
+    current = ""
+
+    for sentence in sentences:
+        sentence = sentence.strip()
+        if not sentence:
+            continue
+
+        candidate = f"{current} {sentence}".strip() if current else sentence
+        if len(candidate) <= DEFAULT_CHUNK_SIZE:
+            current = candidate
+            continue
+
+        if current:
+            chunks.append(current)
+
+        if len(sentence) <= DEFAULT_CHUNK_SIZE:
+            current = sentence
+            continue
+
+        start = 0
+        step = max(DEFAULT_CHUNK_SIZE - DEFAULT_CHUNK_OVERLAP, 1)
+        while start < len(sentence):
+            piece = sentence[start : start + DEFAULT_CHUNK_SIZE].strip()
+            if piece:
+                chunks.append(piece)
+            start += step
+        current = ""
+
+    if current:
+        chunks.append(current)
+
+    return chunks
 
 
 def _score_chunk(query_tokens: Iterable[str], chunk_text: str) -> float:
@@ -212,7 +278,7 @@ class KnowledgeStore:
         copy_time = time.time() - copy_start
         logger.info(f"  ✓ File copied in {copy_time:.2f}s")
 
-        documents: List[tuple[TextNode | tuple, Optional[int]]] = []
+        documents: List[tuple[ParsedDocument, Optional[int]]] = []
         pages: Optional[int] = None
         
         if file_type == "pdf":
@@ -220,7 +286,7 @@ class KnowledgeStore:
             try:
                 page_texts = _extract_pdf_pages(stored_path)
                 documents = [
-                    (TextNode(text=page_text), index + 1)
+                    (ParsedDocument(text=page_text), index + 1)
                     for index, page_text in enumerate(page_texts)
                     if page_text.strip()
                 ]
@@ -231,28 +297,28 @@ class KnowledgeStore:
                 # If PDF parsing fails, try as HTML or text
                 logger.warning(f"  ⚠ PDF parsing failed: {e}. Trying as text...")
                 try:
-                    documents = [(TextNode(text=_extract_html_text(stored_path)), None)]
+                    documents = [(ParsedDocument(text=_extract_html_text(stored_path)), None)]
                 except Exception:
-                    documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+                    documents = [(ParsedDocument(text=_load_text_file(stored_path)), None)]
                 pages = None
         elif file_type == "html":
             parse_start = time.time()
             try:
-                documents = [(TextNode(text=_extract_html_text(stored_path)), None)]
+                documents = [(ParsedDocument(text=_extract_html_text(stored_path)), None)]
                 parse_time = time.time() - parse_start
                 logger.info(f"  ✓ HTML parsed in {parse_time:.2f}s")
             except Exception:
                 # If HTML parsing fails, try as plain text
                 logger.warning(f"  ⚠ HTML parsing failed. Trying as plain text...")
-                documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+                documents = [(ParsedDocument(text=_load_text_file(stored_path)), None)]
             pages = None
         elif file_type in {"txt", "text"}:
-            documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+            documents = [(ParsedDocument(text=_load_text_file(stored_path)), None)]
             pages = None
         else:
             # Try to parse as text by default
             try:
-                documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+                documents = [(ParsedDocument(text=_load_text_file(stored_path)), None)]
                 pages = None
             except Exception as e:
                 raise ValueError(f"Could not parse file {filename}: {e}")
@@ -370,7 +436,7 @@ class KnowledgeStore:
                 "answerMode": mode,
             }
 
-        content = self._fallback_response(query, sources, mode)
+        content = self._generate_answer(query, sources, mode)
 
         confidence = min(0.55 + (len(sources) * 0.12), 0.96)
         return {
@@ -406,6 +472,16 @@ class KnowledgeStore:
         body.append("")
         body.append("If you want, I can refine the answer with a different mode or compare specific documents.")
         return "\n".join(body)
+
+    def _generate_answer(self, query: str, sources: List[Dict[str, Any]], mode: str) -> str:
+        prompt = _build_answer_prompt(query, sources, mode)
+        try:
+            response = generate_text(prompt, max_new_tokens=300, temperature=0.3)
+            if response:
+                return response
+        except Exception as exc:
+            logger.warning("Falling back to local synthesis because Hugging Face generation failed: %s", exc)
+        return self._fallback_response(query, sources, mode)
 
     def _detect_contradictions(self, query: str, sources: List[Dict[str, Any]]) -> List[str]:
         if len(sources) < 2:

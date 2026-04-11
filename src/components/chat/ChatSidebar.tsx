@@ -1,4 +1,4 @@
-import { Plus, MessageSquare, Trash2 } from "lucide-react";
+import { FileText, MessageSquare, SquarePen, Trash2 } from "lucide-react";
 import { ChatSession } from "@/types/knowledge";
 import { useNavigate } from "react-router-dom";
 
@@ -28,13 +28,27 @@ const ChatSidebar = ({
         >
           Knowledge OS
         </button>
-        <button
-          onClick={onNewSession}
-          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary hover:bg-secondary/80 text-sm font-medium text-foreground transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          New Chat
-        </button>
+        <div className="">
+          <button
+            onClick={onNewSession}
+            className="w-full flex items-center gap-1 rounded-xl  py-2 text-left text-base font-medium text-foreground transition-colors hover:bg-secondary/60"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl">
+              <SquarePen className="h-4 w-4" />
+            </span>
+            <span>New chat</span>
+          </button>
+
+          <button
+            onClick={() => navigate("/upload")}
+            className="w-full flex items-center gap-1 rounded-xl  py-2 text-left text-base font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl">
+              <FileText className="h-4 w-4" />
+            </span>
+            <span>Manage documents</span>
+          </button>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-2 space-y-1">
@@ -68,15 +82,6 @@ const ChatSidebar = ({
             </button>
           </div>
         ))}
-      </div>
-
-      <div className="p-4 border-t border-border">
-        <button
-          onClick={() => navigate("/upload")}
-          className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          📄 Manage Documents
-        </button>
       </div>
     </div>
   );

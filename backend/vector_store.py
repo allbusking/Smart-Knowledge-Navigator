@@ -116,9 +116,18 @@ def rebuild_index_from_embeddings(embeddings_data: List[Dict]) -> None:
     embeddings = []
     
     for data in embeddings_data:
-        chunk_ids.append(data['chunk_id'])
-        embeddings.append(data['embedding'])
-    
+        chunk_id = data.get("chunk_id") or data.get("id")
+        embedding = data.get("embedding")
+        if not chunk_id or embedding is None:
+            continue
+
+        chunk_ids.append(chunk_id)
+        embeddings.append(embedding)
+
+    if not chunk_ids:
+        logger.info("No valid embeddings found to rebuild index from")
+        return
+
     embeddings_array = np.array(embeddings, dtype=np.float32)
     
     # Add to fresh index

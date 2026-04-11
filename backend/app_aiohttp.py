@@ -8,9 +8,9 @@ from aiohttp import web
 
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from backend.knowledge_store import STORE
+    from backend.store import STORE, STORE_KIND
 else:
-    from .knowledge_store import STORE
+    from .store import STORE, STORE_KIND
 
 
 async def health(request: web.Request) -> web.Response:
@@ -18,6 +18,7 @@ async def health(request: web.Request) -> web.Response:
         {
             "status": "ok",
             "documents": len(STORE.list_documents()),
+            "store": STORE_KIND,
         }
     )
 
