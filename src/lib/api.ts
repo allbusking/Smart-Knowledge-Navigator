@@ -42,13 +42,21 @@ export const uploadDocuments = async (files: File[]): Promise<UploadedDocument[]
   const formData = new FormData();
   files.forEach((file) => formData.append("files", file, file.name));
 
-  const response = await fetch(`${API_BASE_URL}/api/documents/upload`, {
-    method: "POST",
-    body: formData,
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 120000); // 2 minute timeout
 
-  const data = await safeJson<{ documents: UploadedDocument[] }>(response);
-  return data.documents;
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/documents/upload`, {
+      method: "POST",
+      body: formData,
+      signal: controller.signal,
+    });
+
+    const data = await safeJson<{ documents: UploadedDocument[] }>(response);
+    return data.documents;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 };
 
 export type KnowledgeAnswer = {

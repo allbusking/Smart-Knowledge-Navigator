@@ -6,10 +6,16 @@ from pathlib import Path
 import json
 import re
 import uuid
+import time
+import logging
 from typing import Any, Dict, Iterable, List, Optional
 
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core.schema import TextNode
+
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 UPLOAD_DIR = DATA_DIR / "uploads"
@@ -21,6 +27,15 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 DEFAULT_CHUNK_SIZE = 800
 DEFAULT_CHUNK_OVERLAP = 120
 MAX_SNIPPET_CHARS = 260
+
+# Cache the splitter to avoid recreating it on every file upload
+_SPLITTER_CACHE: Optional[SentenceSplitter] = None
+
+def _get_splitter() -> SentenceSplitter:
+    global _SPLITTER_CACHE
+    if _SPLITTER_CACHE is None:
+        _SPLITTER_CACHE = SentenceSplitter(chunk_size=DEFAULT_CHUNK_SIZE, chunk_overlap=DEFAULT_CHUNK_OVERLAP)
+    return _SPLITTER_CACHE
 
 
 @dataclass
@@ -152,7 +167,7 @@ def _extract_pdf_pages(path: Path) -> List[str]:
 
 
 def _chunk_text(text: str) -> List[str]:
-    splitter = SentenceSplitter(chunk_size=DEFAULT_CHUNK_SIZE, chunk_overlap=DEFAULT_CHUNK_OVERLAP)
+    splitter = _get_splitter()
     return [chunk.strip() for chunk in splitter.split_text(text) if chunk.strip()]
 
 
@@ -182,17 +197,26 @@ class KnowledgeStore:
         return [DocumentRecord(**doc) for doc in self._state.get("documents", [])]
 
     def ingest_file(self, source_path: Path, filename: str, content_type: Optional[str] = None) -> DocumentRecord:
+        start_time = time.time()
+        logger.info(f"🔄 Starting ingest of {filename}...")
+        
         file_type = _normalize_type(filename, content_type)
         document_id = uuid.uuid4().hex[:10]
         uploaded_at = __import__("datetime").datetime.utcnow().isoformat() + "Z"
         stored_name = f"{document_id}_{_slugify_filename(filename)}"
         stored_path = UPLOAD_DIR / stored_name
+        
+        # Copy file
+        copy_start = time.time()
         stored_path.write_bytes(source_path.read_bytes())
+        copy_time = time.time() - copy_start
+        logger.info(f"  ✓ File copied in {copy_time:.2f}s")
 
         documents: List[tuple[TextNode | tuple, Optional[int]]] = []
         pages: Optional[int] = None
         
         if file_type == "pdf":
+            parse_start = time.time()
             try:
                 page_texts = _extract_pdf_pages(stored_path)
                 documents = [
@@ -201,19 +225,25 @@ class KnowledgeStore:
                     if page_text.strip()
                 ]
                 pages = len(page_texts)
+                parse_time = time.time() - parse_start
+                logger.info(f"  ✓ PDF parsed ({len(page_texts)} pages) in {parse_time:.2f}s")
             except Exception as e:
                 # If PDF parsing fails, try as HTML or text
-                print(f"PDF parsing failed for {filename}: {e}. Trying as text...")
+                logger.warning(f"  ⚠ PDF parsing failed: {e}. Trying as text...")
                 try:
                     documents = [(TextNode(text=_extract_html_text(stored_path)), None)]
                 except Exception:
                     documents = [(TextNode(text=_load_text_file(stored_path)), None)]
                 pages = None
         elif file_type == "html":
+            parse_start = time.time()
             try:
                 documents = [(TextNode(text=_extract_html_text(stored_path)), None)]
+                parse_time = time.time() - parse_start
+                logger.info(f"  ✓ HTML parsed in {parse_time:.2f}s")
             except Exception:
                 # If HTML parsing fails, try as plain text
+                logger.warning(f"  ⚠ HTML parsing failed. Trying as plain text...")
                 documents = [(TextNode(text=_load_text_file(stored_path)), None)]
             pages = None
         elif file_type in {"txt", "text"}:
@@ -228,6 +258,7 @@ class KnowledgeStore:
                 raise ValueError(f"Could not parse file {filename}: {e}")
 
         chunks: List[ChunkRecord] = []
+        chunk_start = time.time()
         for node, page_number in documents:
             raw_text = getattr(node, "text", "") or ""
             for chunk_text in _chunk_text(raw_text):
@@ -243,6 +274,8 @@ class KnowledgeStore:
                         relevanceScore=0.0,
                     )
                 )
+        chunk_time = time.time() - chunk_start
+        logger.info(f"  ✓ Text chunked ({len(chunks)} chunks) in {chunk_time:.2f}s")
 
         summary_source = " ".join(chunk.text for chunk in chunks) or ""
         summary = _make_snippet(summary_source) if summary_source else "Uploaded successfully."
@@ -259,6 +292,8 @@ class KnowledgeStore:
             summary=summary,
         )
 
+        # Save state
+        state_start = time.time()
         self._state.setdefault("documents", [])
         self._state.setdefault("chunks", [])
         self._state["documents"] = [doc for doc in self._state["documents"] if doc["id"] != document_id]
@@ -266,6 +301,11 @@ class KnowledgeStore:
         self._state["chunks"] = [chunk for chunk in self._state["chunks"] if chunk["document_id"] != document_id]
         self._state["chunks"].extend(asdict(chunk) for chunk in chunks)
         _write_json_state(self._state)
+        state_time = time.time() - state_start
+        logger.info(f"  ✓ State saved in {state_time:.2f}s")
+        
+        total_time = time.time() - start_time
+        logger.info(f"✅ Ingest completed in {total_time:.2f}s total")
         return record
 
     def search(self, query: str, limit: int = 4) -> List[ChunkRecord]:
