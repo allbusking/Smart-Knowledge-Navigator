@@ -90,6 +90,7 @@ def _write_json_state(state: Dict[str, Any]) -> None:
 
 
 def _normalize_type(filename: str, provided_type: Optional[str] = None) -> str:
+    # First, try to get type from MIME type if provided
     if provided_type:
         normalized = provided_type.lower()
         mime_map = {
@@ -97,12 +98,26 @@ def _normalize_type(filename: str, provided_type: Optional[str] = None) -> str:
             "text/html": "html",
             "text/plain": "txt",
             "application/xhtml+xml": "html",
+            "text/x-python": "txt",
+            "application/json": "txt",
         }
-        return mime_map.get(normalized, normalized.split("/")[-1])
+        if normalized in mime_map:
+            return mime_map[normalized]
+        # If MIME type ends with specific type, use that
+        if normalized.endswith("/html"):
+            return "html"
+        if normalized.endswith("/plain"):
+            return "txt"
+    
+    # Fall back to file extension
     suffix = Path(filename).suffix.lower().lstrip(".")
     if suffix in {"jpeg", "jpg", "png"}:
         return "image"
-    return suffix or "text"
+    if suffix in {"pdf", "txt", "html", "htm"}:
+        return suffix if suffix != "htm" else "html"
+    
+    # Default to txt for unknown types
+    return "txt"
 
 
 def _load_text_file(path: Path) -> str:
@@ -174,22 +189,43 @@ class KnowledgeStore:
         stored_path = UPLOAD_DIR / stored_name
         stored_path.write_bytes(source_path.read_bytes())
 
+        documents: List[tuple[TextNode | tuple, Optional[int]]] = []
+        pages: Optional[int] = None
+        
         if file_type == "pdf":
-            page_texts = _extract_pdf_pages(stored_path)
-            documents = [
-                (TextNode(text=page_text), index + 1)
-                for index, page_text in enumerate(page_texts)
-                if page_text.strip()
-            ]
-            pages = len(page_texts)
+            try:
+                page_texts = _extract_pdf_pages(stored_path)
+                documents = [
+                    (TextNode(text=page_text), index + 1)
+                    for index, page_text in enumerate(page_texts)
+                    if page_text.strip()
+                ]
+                pages = len(page_texts)
+            except Exception as e:
+                # If PDF parsing fails, try as HTML or text
+                print(f"PDF parsing failed for {filename}: {e}. Trying as text...")
+                try:
+                    documents = [(TextNode(text=_extract_html_text(stored_path)), None)]
+                except Exception:
+                    documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+                pages = None
         elif file_type == "html":
-            documents = [(TextNode(text=_extract_html_text(stored_path)), None)]
+            try:
+                documents = [(TextNode(text=_extract_html_text(stored_path)), None)]
+            except Exception:
+                # If HTML parsing fails, try as plain text
+                documents = [(TextNode(text=_load_text_file(stored_path)), None)]
             pages = None
         elif file_type in {"txt", "text"}:
             documents = [(TextNode(text=_load_text_file(stored_path)), None)]
             pages = None
         else:
-            raise ValueError("Supported formats are PDF, HTML, and text files.")
+            # Try to parse as text by default
+            try:
+                documents = [(TextNode(text=_load_text_file(stored_path)), None)]
+                pages = None
+            except Exception as e:
+                raise ValueError(f"Could not parse file {filename}: {e}")
 
         chunks: List[ChunkRecord] = []
         for node, page_number in documents:
