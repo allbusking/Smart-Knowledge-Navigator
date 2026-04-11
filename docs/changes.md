@@ -52,12 +52,26 @@
 - [x] ChatPage connected to live responses
 - [x] Local fallback response path kept for offline use
 
+### Bug Fixes & Optimizations (Latest)
+- [x] Fixed JSON encoding corruption in knowledge_state.json
+- [x] Added .gitattributes for proper UTF-8 handling
+- [x] Improved file type detection (HTML files were incorrectly parsed as PDF)
+- [x] Added graceful fallback parsing (PDF → HTML → Text)
+- [x] Implemented fetch timeout (120s) to prevent hanging uploads
+- [x] Added SentenceSplitter caching for performance
+- [x] Implemented detailed backend logging with timing
+- [x] Added venv/env to .gitignore for proper Git management
+
 ## In Progress / To Do
 
 ### Backend Enhancements
-- [ ] Persistence layer beyond local JSON storage
+- [ ] **FastAPI Migration** (Currently: Planning & Integration)
+  - [ ] Migrate from aiohttp to FastAPI for better structure
+  - [ ] Add request/response validation with Pydantic
+  - [ ] Implement proper error handling and HTTP exceptions
+  - [ ] Add OpenAPI documentation
 - [ ] MongoDB connection
-- [ ] Embedding generation and vector database
+- [ ] Embedding generation and vector database (FAISS)
 - [ ] CRUD endpoints for documents
 
 ### Core RAG Agents (Phase 1)
