@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type DragEvent } from "react";
 import { ArrowUp, FileText, Loader2, Plus, X } from "lucide-react";
 import {
   DropdownMenu,
@@ -33,6 +33,7 @@ const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
   const [imagePreviews, setImagePreviews] = useState<Record<string, string>>({});
+  const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -66,11 +67,9 @@ const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
     setAttachments([]);
   };
 
-  const handleFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {
-    const selected = event.target.files;
-    if (!selected) return;
+  const addAttachments = (nextFiles: File[]) => {
+    if (nextFiles.length === 0) return;
 
-    const nextFiles = Array.from(selected);
     const optimisticAttachments = nextFiles.map((file) => ({
       id: generateId(),
       file,
@@ -78,7 +77,6 @@ const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
     }));
 
     setAttachments((prev) => [...prev, ...optimisticAttachments]);
-    event.target.value = "";
 
     const upload = async () => {
       try {
@@ -112,6 +110,47 @@ const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
     void upload();
   };
 
+  const handleFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {
+    const selected = event.target.files;
+    if (!selected) return;
+
+    addAttachments(Array.from(selected));
+    event.target.value = "";
+  };
+
+  const handlePaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = Array.from(event.clipboardData.items);
+    const imageFiles = items
+      .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null);
+
+    if (imageFiles.length > 0) {
+      addAttachments(imageFiles);
+    }
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    const hasFiles = Array.from(event.dataTransfer.items).some((item) => item.kind === "file");
+    if (!hasFiles) return;
+    event.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsDragOver(false);
+    }
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    const droppedFiles = Array.from(event.dataTransfer.files);
+    if (droppedFiles.length === 0) return;
+    event.preventDefault();
+    setIsDragOver(false);
+    addAttachments(droppedFiles);
+  };
+
   const removeFile = (index: number) => {
     setAttachments((prev) => prev.filter((_, i) => i !== index));
   };
@@ -138,48 +177,62 @@ const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
         onChange={handleFilesSelected}
       />
 
-      {attachments.length > 0 && (
-        <div className="mx-auto mb-3 flex w-full max-w-3xl flex-wrap gap-2">
-          {attachments.map((attachment, index) => (
-            <div
-              key={attachment.id}
-              className="flex max-w-full items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2 shadow-sm"
-            >
-              {attachment.file.type.startsWith("image/") ? (
-                <img
-                  src={imagePreviews[attachment.id]}
-                  alt={attachment.file.name}
-                  className="h-10 w-10 rounded-lg object-cover"
-                />
-              ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
-                  <FileText className="h-4 w-4" />
-                </div>
-              )}
-              <div className="min-w-0">
-                <p className="max-w-[12rem] truncate text-sm text-foreground">{attachment.file.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {formatFileSize(attachment.file.size)}
-                  {attachment.status === "uploading" && " · Uploading"}
-                  {attachment.status === "ready" && " · Indexed"}
-                  {attachment.status === "error" && " · Upload failed"}
-                </p>
-              </div>
-              {attachment.status === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-              <button
-                type="button"
-                onClick={() => removeFile(index)}
-                className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                aria-label={`Remove ${attachment.file.name}`}
+      <div
+        className={`mx-auto w-full max-w-3xl rounded-[28px] border bg-card px-3 py-3 shadow-sm transition-colors ${
+          isDragOver ? "border-primary bg-primary/5" : "border-border"
+        }`}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        {attachments.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-3">
+            {attachments.map((attachment, index) => (
+              <div
+                key={attachment.id}
+                className="relative flex min-w-[240px] max-w-full items-center gap-2.5 rounded-[20px] border border-border/80 bg-background px-3 py-2.5 shadow-sm"
               >
-                <X className="w-3 h-3" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+                {attachment.file.type.startsWith("image/") ? (
+                  <img
+                    src={imagePreviews[attachment.id]}
+                    alt={attachment.file.name}
+                    className="h-12 w-12 rounded-xl object-cover"
+                  />
+                ) : (
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                )}
 
-      <div className="mx-auto w-full max-w-3xl rounded-[28px] border border-border bg-card px-3 py-3 shadow-sm">
+                <div className="min-w-0 pr-7">
+                  <p className="truncate text-sm font-semibold text-foreground">{attachment.file.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {attachment.file.type.startsWith("image/")
+                      ? "Photo"
+                      : attachment.file.name.split(".").pop()?.toUpperCase() || "Document"}
+                    {attachment.status === "uploading" && " · Uploading"}
+                    {attachment.status === "ready" && " · Indexed"}
+                    {attachment.status === "error" && " · Upload failed"}
+                  </p>
+                </div>
+
+                {attachment.status === "uploading" && (
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => removeFile(index)}
+                  className="absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-background text-foreground shadow-sm transition-colors hover:bg-secondary"
+                  aria-label={`Remove ${attachment.file.name}`}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="flex items-end gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -201,6 +254,7 @@ const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
             ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onPaste={handlePaste}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
