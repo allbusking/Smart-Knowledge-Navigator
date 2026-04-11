@@ -62,17 +62,23 @@
 - [x] Implemented detailed backend logging with timing
 - [x] Added venv/env to .gitignore for proper Git management
 
+### FastAPI Migration
+- [x] Migrated from aiohttp to FastAPI for better structure
+- [x] Added request/response validation with Pydantic models
+- [x] Implemented proper error handling and HTTP exceptions
+- [x] Added automatic OpenAPI documentation (Swagger UI & ReDoc)
+- [x] Improved API endpoints with type hints and docstrings
+- [x] Added request/response schemas for validation
+- [x] Backend now runs with Uvicorn (ASGI server)
+- [x] Updated requirements.txt with FastAPI, uvicorn, python-multipart, pydantic
+
 ## In Progress / To Do
 
 ### Backend Enhancements
-- [ ] **FastAPI Migration** (Currently: Planning & Integration)
-  - [ ] Migrate from aiohttp to FastAPI for better structure
-  - [ ] Add request/response validation with Pydantic
-  - [ ] Implement proper error handling and HTTP exceptions
-  - [ ] Add OpenAPI documentation
-- [ ] MongoDB connection
-- [ ] Embedding generation and vector database (FAISS)
-- [ ] CRUD endpoints for documents
+- [ ] MongoDB connection and integration
+- [ ] Embedding generation (HuggingFace transformers)
+- [ ] Vector database setup (FAISS)
+- [ ] CRUD endpoints for documents with persistent storage
 
 ### Core RAG Agents (Phase 1)
 - [ ] Planning Agent (query intent detection)
@@ -144,7 +150,10 @@
 - TanStack React Query
 - React Hook Form, Zod
 - LlamaIndex for ingestion/chunking
-- A local Python backend for upload and retrieval
+- FastAPI with Uvicorn (ASGI server)
+- Pydantic for data validation
+- Python-multipart for file uploads
+- Local Python backend for upload, retrieval, and chat
 
 ## Next Steps
 1. Add persistent storage for documents and chunks
