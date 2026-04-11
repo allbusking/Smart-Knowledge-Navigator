@@ -1,0 +1,2 @@
+This is a test document for MongoDB integration.
+It contains some sample text for testing.

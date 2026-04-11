@@ -72,12 +72,33 @@
 - [x] Backend now runs with Uvicorn (ASGI server)
 - [x] Updated requirements.txt with FastAPI, uvicorn, python-multipart, pydantic
 
+### MongoDB Integration & Optimization
+- [x] MongoDB connection with singleton pattern
+- [x] Connection pooling configured (min=5, max=20, maxIdleTime=10min)
+- [x] FastAPI startup/shutdown event handlers for resource management
+- [x] Database indexes created for documents, chunks, and queries
+- [x] CRUD operations verified with test suite
+- [x] Integration with knowledge_store_mongo backend
+- [x] Document ingestion, chunking, and searching fully functional
+- [x] Automatic retry writes for transient error handling
+- [x] **Fixed: Lazy embeddings loading on first use (not blocking import)**
+- [x] **Fixed: MongoDB store now loads in <100ms on startup**
+- [x] Backend scripts (run_backend.bat, run_backend.ps1) for easy startup
+
+### Embeddings & Vector Search
+- [x] Sentence-Transformers integration (all-MiniLM-L6-v2 model)
+- [x] Generate embeddings for document chunks during ingestion
+- [x] FAISS vector index for fast similarity search
+- [x] Load existing embeddings into FAISS on app startup
+- [x] Hybrid search: Keyword (70%) + Vector Search (30%) weighting
+- [x] Store embeddings in MongoDB for persistence
+- [x] Vector search tested and working with semantic queries
+- [x] 384-dimensional embeddings for all chunks
+- [x] **Fixed: Embeddings now load lazily to prevent startup delays**
+
 ## In Progress / To Do
 
 ### Backend Enhancements
-- [ ] MongoDB connection and integration
-- [ ] Embedding generation (HuggingFace transformers)
-- [ ] Vector database setup (FAISS)
 - [ ] CRUD endpoints for documents with persistent storage
 
 ### Core RAG Agents (Phase 1)

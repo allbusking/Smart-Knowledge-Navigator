@@ -23,9 +23,19 @@ logger = logging.getLogger(__name__)
 # Import knowledge store
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from backend.knowledge_store import STORE
+    try:
+        from backend.knowledge_store_mongo import STORE
+        logger.info("✅ Using MongoDB knowledge store")
+    except Exception as e:
+        logger.warning(f"⚠️  MongoDB not available: {e}. Falling back to JSON store.")
+        from backend.knowledge_store import STORE
 else:
-    from .knowledge_store import STORE
+    try:
+        from .knowledge_store_mongo import STORE
+        logger.info("✅ Using MongoDB knowledge store")
+    except Exception as e:
+        logger.warning(f"⚠️  MongoDB not available: {e}. Falling back to JSON store.")
+        from .knowledge_store import STORE
 
 
 # ============================================================================
@@ -127,6 +137,40 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# ============================================================================
+# Startup & Shutdown Events
+# ============================================================================
+
+@app.on_event("startup")
+async def startup_event():
+    """Initialize MongoDB connection on app startup"""
+    try:
+        from backend.db import get_mongo_client, init_indexes
+        
+        logger.info("📊 Initializing MongoDB connection...")
+        client = get_mongo_client()
+        init_indexes()
+        logger.info("✅ MongoDB initialized and ready")
+        
+    except Exception as e:
+        logger.error(f"❌ Failed to initialize MongoDB: {e}")
+        # Don't fail app startup - fallback to JSON store will be used
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Close MongoDB connection on app shutdown"""
+    try:
+        from backend.db import close_mongo_client
+        
+        logger.info("Closing MongoDB connection...")
+        close_mongo_client()
+        logger.info("✅ MongoDB connection closed")
+        
+    except Exception as e:
+        logger.error(f"Error during shutdown: {e}")
 
 
 # ============================================================================

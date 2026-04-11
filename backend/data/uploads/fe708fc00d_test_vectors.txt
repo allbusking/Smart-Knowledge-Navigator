@@ -1,0 +1,7 @@
+MongoDB is a document database that stores data in JSON-like documents.
+    
+FAISS is a library for efficient similarity search of dense vectors.
+
+Vector embeddings are dense numerical representations of text.
+
+Semantic search uses embeddings to find similar content based on meaning.
