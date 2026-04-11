@@ -1,4 +1,4 @@
-import { Plus, MessageSquare } from "lucide-react";
+import { Plus, MessageSquare, Trash2 } from "lucide-react";
 import { ChatSession } from "@/types/knowledge";
 import { useNavigate } from "react-router-dom";
 
@@ -7,9 +7,16 @@ interface ChatSidebarProps {
   activeSessionId: string;
   onSelectSession: (id: string) => void;
   onNewSession: () => void;
+  onDeleteSession: (id: string) => void;
 }
 
-const ChatSidebar = ({ sessions, activeSessionId, onSelectSession, onNewSession }: ChatSidebarProps) => {
+const ChatSidebar = ({
+  sessions,
+  activeSessionId,
+  onSelectSession,
+  onNewSession,
+  onDeleteSession,
+}: ChatSidebarProps) => {
   const navigate = useNavigate();
 
   return (
@@ -32,18 +39,34 @@ const ChatSidebar = ({ sessions, activeSessionId, onSelectSession, onNewSession 
 
       <div className="flex-1 overflow-y-auto p-2 space-y-1">
         {sessions.map((session) => (
-          <button
+          <div
             key={session.id}
-            onClick={() => onSelectSession(session.id)}
-            className={`w-full text-left px-3 py-2 rounded-lg text-sm truncate flex items-center gap-2 transition-colors ${
+            className={`group flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
               session.id === activeSessionId
                 ? "bg-primary/10 text-primary"
                 : "text-muted-foreground hover:bg-secondary/50"
             }`}
           >
-            <MessageSquare className="w-4 h-4 shrink-0" />
-            {session.title}
-          </button>
+            <button
+              onClick={() => onSelectSession(session.id)}
+              className="flex min-w-0 flex-1 items-center gap-2 text-left"
+            >
+              <MessageSquare className="w-4 h-4 shrink-0" />
+              <span className="truncate">{session.title}</span>
+            </button>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onDeleteSession(session.id);
+              }}
+              className="shrink-0 rounded-md p-1 text-muted-foreground opacity-0 transition hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 focus:opacity-100"
+              aria-label={`Delete ${session.title}`}
+              title="Delete chat"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
         ))}
       </div>
 

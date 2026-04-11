@@ -153,6 +153,72 @@
       "status": "ready",
       "uploadedAt": "2026-04-11T11:04:34.773330Z",
       "summary": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know."
+    },
+    {
+      "id": "fd27237e9d",
+      "filename": "CLASSXCERTIFICATE.pdf",
+      "type": "pdf",
+      "size": 155772,
+      "pages": 1,
+      "chunks": 0,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T11:15:23.916529Z",
+      "summary": "Uploaded successfully."
+    },
+    {
+      "id": "e892035158",
+      "filename": "FORM-OBC-NCL.pdf",
+      "type": "pdf",
+      "size": 223705,
+      "pages": 2,
+      "chunks": 2,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T11:15:58.496326Z",
+      "summary": "FORM-OBC-NCL OBC-NCL Certificate Format FORM OF CERTIFICATE TO BE PRODUCED BY OTHER BACKWARD CLASSES (NCL)* APPLYING FOR ADMISSION TO CENTRAL EDUCATIONAL INSTITUTIONS (CEIs), UNDER THE GOVERNMENT OF INDIA This is to certify that Shri/Smt./Kum** ______________..."
+    },
+    {
+      "id": "ee39f5fd54",
+      "filename": "CLASSXCERTIFICATE.pdf",
+      "type": "pdf",
+      "size": 155772,
+      "pages": 1,
+      "chunks": 0,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T11:17:37.391844Z",
+      "summary": "Uploaded successfully."
+    },
+    {
+      "id": "9052ce53e1",
+      "filename": "CLASSXCERTIFICATE.pdf",
+      "type": "pdf",
+      "size": 155772,
+      "pages": 1,
+      "chunks": 0,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T12:22:43.209728Z",
+      "summary": "Uploaded successfully."
+    },
+    {
+      "id": "9af939739d",
+      "filename": "CLASSXCERTIFICATE.pdf",
+      "type": "pdf",
+      "size": 155772,
+      "pages": 1,
+      "chunks": 0,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T12:32:13.241249Z",
+      "summary": "Uploaded successfully."
+    },
+    {
+      "id": "bcf050a8ad",
+      "filename": "New Certificate_241213_172739.pdf",
+      "type": "pdf",
+      "size": 83834,
+      "pages": 1,
+      "chunks": 1,
+      "status": "ready",
+      "uploadedAt": "2026-04-11T15:27:22.337231Z",
+      "summary": "dgSign2031LocnDyna FORM- VII A FORM OF CERTIFICATE TO BE PRODUCED BY OTHER BACKWARD CLASSES APPLYING FOR APPOINTMENT TO POSTS UNDER GOVERNMENT OF INDIA Certificate No. : BOBCSDO/2024/288860 Date : 28/11/2024 Certificate Number issued from Revenue Officer leve..."
     }
   ],
   "chunks": [
@@ -323,6 +389,36 @@
       "type": "pdf",
       "text": "Error 401 (Unauthorized)!!1 401. That’s an error. That’s all we know.",
       "page": null,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "9ab3234582",
+      "document_id": "e892035158",
+      "filename": "FORM-OBC-NCL.pdf",
+      "type": "pdf",
+      "text": "FORM-OBC-NCL OBC-NCL Certificate Format FORM OF CERTIFICATE TO BE PRODUCED BY OTHER BACKWARD CLASSES (NCL)* APPLYING FOR ADMISSION TO CENTRAL EDUCATIONAL INSTITUTIONS (CEIs), UNDER THE GOVERNMENT OF INDIA This is to certify that Shri/Smt./Kum** _____________________________________ Son / Daughter** of Sh ri/Smt.** ______________________________________of Village/ Town**___________________________________District/Division** ___________________ in the State/Union Territory _________________________________ belongs to the __________________________________ community that is recognized as a backward class under Government of India***, Ministry of Social Justice and Empowerment’s Resolution No. __________________________________ dated ___________________**** Shri/Smt./Kum. ________________________________________ and/or ______________ his/her family ordinarily reside(s) in the ________________________________ District/Division of the _____________________________ State/Union Territory. This is also to certify that he/she does NOT belong to the persons/sections (Creamy Layer) mentioned in Column 3 of the Schedule to the Government of India, Department of Personnel & Training O.M. No. 36012/22/93- Estt. (SCT) dated 08/09/93 which is modified vide OM No. 36033/3/2004 Estt.(Res.) dated 09/03/2004, further modified vide OM No. 36033/3/2004-Estt. (Res.) dated 14/10/2008, again further modified vide OM No.36036/2/2013 -Estt (Res) dtd. 30/05/2014, and again further modified vide OM No. 36033/1/2013-Estt (Res) dtd. 13/09/2017. District Magistrate / Deputy Commissioner / Any other Competent Authority Dated: Seal * Visit http://www.ncbc.nic.in for latest guidelines and updates on the Central List of State -wise OBCs. ** Please delete the word(s) which are not applicable. *** As listed in the Annexure (for FORM-OBC-NCL) **** The authority issuing the certificate needs to mention the details of Resolution of Government of India, in which the caste of the candidate is mentioned as OBC. NOTE: (a) The term ‘Ordinarily resides’ used here will have the same meaning as in Section 20 of the Representation of the People Act, 1950. (b) The authorities competent to issue Caste Certificates are indicated below: (i) District Magistrate/ Additional Magistrate/ Collector/ Deputy Commissioner/ Additional Deputy Commissioner/ Deputy Collector/ Ist Class Stipendiary Magistrate/ Sub-Divisional magistrate/ Taluka Magistrate/ Executive Magistrate/ Extra Assistant Commissioner (not below the rank of Ist Class Stipendiary Magistrate). (ii) Chief Presidency Magistrate / Additional Chief Presidency Magistrate / Presidency Magistrate. (iii) Revenue Officer not below the rank of Tehsildar’ and (iv) Sub-Divisional Officer of the area where the candidate and/or his family resides (v) Certificate issued by any other authority will be rejected",
+      "page": 1,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "dadac9dd49",
+      "document_id": "e892035158",
+      "filename": "FORM-OBC-NCL.pdf",
+      "type": "pdf",
+      "text": "ANNEXURE for FORM-OBC-NCL Sl. No. Resolution No. Date of Notification 1 No.12011/68/93-BCC(C) 13.09.1993 2 No.12011/9/94-BCC 19.10.1994 3 No.12011/7/95-BCC 24.05.1995 4 No.12011/96/94-BCC 09.03.1996 5 No.12011/44/96-BCC 11.12.1996 6 No.12011/13/97-BCC 03.12.1997 7 No.12011/99/94-BCC 11.12.1997 8 No.12011/68/98-BCC 27.10.1999 9 No.12011/88/98-BCC 06.12.1999 10 No.12011/36/99-BCC 04.04.2000 11 No.12011/44/99-BCC 21.09.2000 12 No.12015/9/2000-BCC 06.09.2001 13 No.12011/1/2001-BCC 19.06.2003 14 No.12011/4/2002-BCC 13.01.2004 15 No.12011/9/2004-BCC 16.01.2006 16 No.12011/14/2004-BCC 12.03.2007 17 No.12011/16/2007-BCC 12.10.2007 18 No.12019/6/2005-BCC 30.07.2010 19 No. 12015/2/2007-BCC 18.08.2010 20 No.12015/15/2008-BCC 16.06.2011 21 No.12015/13/2010-BC-II 08.12.2011 22 No.12015/5/2011-BC-II 17.02.2014 23 No. 12011/04/2014-BC-II 14.01.2015 24 No. 12011/7/2014-BC-II 23.01.2015 25 No. 12011/1/2015-BC-II 27.05.2015 26 No. 12015/05/2011-BC-II 14.07.2015 27 No. 12011/06/2014-BC-II 09.09.2015 28 No. 12011/13/2016-BC-II 25.05.2016 29 No. 12011/14/2016-BC-II 13.06.2016 30 No. 12011/15/2016-BC-II 30.06.2016 31 No. 12011/4/2014-BC-II 11.08.2016 32 No. 12011/6/2014-BC-II 06.12.2016 33 No. 12011/13/2016-BC-II 22.12.2016 34 No. 20012/1/2017-BC-II 18.01.2017 35 No. 12011/7/2017-BC-II 28.07.2017 36 No. 36033/1/2013-Estt. (Res.) 13.09.2017 37 No. 36033/2/2018-Estt. (Res.) 08.06.2018",
+      "page": 2,
+      "section": null,
+      "relevanceScore": 0.0
+    },
+    {
+      "id": "1b98115d34",
+      "document_id": "bcf050a8ad",
+      "filename": "New Certificate_241213_172739.pdf",
+      "type": "pdf",
+      "text": "dgSign2031LocnDyna FORM- VII A FORM OF CERTIFICATE TO BE PRODUCED BY OTHER BACKWARD CLASSES APPLYING FOR APPOINTMENT TO POSTS UNDER GOVERNMENT OF INDIA Certificate No. : BOBCSDO/2024/288860 Date : 28/11/2024 Certificate Number issued from Revenue Officer level: BOBCCO/2024/1208602 Date: 06/11/2024 This is to certify that Ayush Thakur Mother's name Priti Thakur son of Ashok Thakur, of village/town- BRAHAMPURA, P.O- , P.S- Paroo Block- PAROO Sub-Division- MUZAFFARPUR WEST in District/Division- MUZAFFARPUR in the State/Union Territory Bihar belongs to the Kamar (Lohar, Karmakar, Visvakarma) ( Kamar (Lohar) ) community which is recognized as a backward class under the Government of India, Ministry of Social Justice and Empowerment’s Resolution No- 12011/68/93-BCC(C) dt 10/09/1993*. Ayush Thakur and/or his family ordinarily reside(s) in the village/town- BRAHAMPURA, P.O- , P.S- Paroo Block- PAROO Sub-Division- MUZAFFARPUR WEST in District/Division- MUZAFFARPUR in the State/Union Territory. This is also to certify that he does not belong to the persons/sections (Creamy Layer) mentioned in Column 3 of the Schedule to the Government of India, Department of Personnel and Training OM No. 36012/22/93-Estt. (SCT) dated 08/09/1993** & O.M. No. 36033/1/2013-Estt. (RES) dated 13.09.2017 and as amended from time to time. Place : मुज\u0004फरपुर मुज\u0004फरपुर ( प\b चमी प\b चमी ) Date: 28/11/2024 Check the QR Code from https://serviceonline.bihar.gov.in Portal and ServicePlus Mobile App available on Play Store. Note: This document is also available on DigiLocker. Digitally signed by MUKESH KUMAR Date: 06/11/2024 Revenue Officer, पा पा Counter Signed Sub Divisional Officer / Authorized Officer, मुज\u0004फरपुर मुज\u0004फरपुर ( प\b चमी प\b चमी ) *_ The authority issuing the certificate may have to mention the details of Resolution of Government of India, in which the case of the candidate is mentioned as OBC. **- As amended from time to time. Note:- The term “Ordinarily” used here will have the same meaning as in Section 20 of the Representation of the People Act, 1950. Reference No: BOBCSDO/2024/288860 To View: https://serviceonline.bihar.gov.in/officials/t/BEcvy/7D7E1791 Token No: 7D7E1791",
+      "page": 1,
       "section": null,
       "relevanceScore": 0.0
     }

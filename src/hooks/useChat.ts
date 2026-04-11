@@ -90,6 +90,31 @@ export function useChat() {
     setActiveSessionId(newSession.id);
   }, []);
 
+  const deleteSession = useCallback(
+    (id: string) => {
+      setSessions((prev) => {
+        const next = prev.filter((session) => session.id !== id);
+        if (next.length === 0) {
+          const fallback: ChatSession = {
+            id: "default",
+            title: "New Chat",
+            messages: [],
+            createdAt: new Date(),
+          };
+          setActiveSessionId(fallback.id);
+          return [fallback];
+        }
+
+        if (id === activeSessionId) {
+          setActiveSessionId(next[0].id);
+        }
+
+        return next;
+      });
+    },
+    [activeSessionId],
+  );
+
   return {
     sessions,
     activeSession,
@@ -98,6 +123,7 @@ export function useChat() {
     sendMessage,
     setFeedback,
     createSession,
+    deleteSession,
     isLoading,
   };
 }

@@ -8,7 +8,7 @@ import { Source } from "@/types/knowledge";
 import { Sparkles, Loader2 } from "lucide-react";
 
 const ChatPage = () => {
-  const { sessions, activeSession, activeSessionId, setActiveSessionId, sendMessage, setFeedback, createSession, isLoading } = useChat();
+  const { sessions, activeSession, activeSessionId, setActiveSessionId, sendMessage, setFeedback, createSession, deleteSession, isLoading } = useChat();
   const [showSources, setShowSources] = useState(false);
   const [activeSources, setActiveSources] = useState<Source[]>([]);
   const messagesEnd = useRef<HTMLDivElement>(null);
@@ -29,16 +29,15 @@ const ChatPage = () => {
         activeSessionId={activeSessionId}
         onSelectSession={setActiveSessionId}
         onNewSession={createSession}
+        onDeleteSession={deleteSession}
       />
 
-      <div className="flex-1 flex flex-col">
-        {/* Header */}
-        <div className="h-12 border-b border-border flex items-center px-4">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center gap-3 border-b border-border px-6 py-4">
           <h2 className="font-heading font-semibold text-sm text-foreground">{activeSession.title}</h2>
           <span className="ml-auto text-xs text-muted-foreground">{activeSession.messages.length} messages</span>
         </div>
 
-        {/* Messages */}
         <div className="flex-1 overflow-y-auto">
           {activeSession.messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center px-6">
